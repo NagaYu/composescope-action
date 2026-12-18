@@ -26,7 +26,7 @@ estimate only (a conditional GO). *Cannot decide* is not a pass. Details: [How w
 
 | Part | Version | Where it shows |
 |---|---|---|
-| This Action | `v1.0.1` (major tag `v1`) | `uses: NagaYu/composescope-action@v1` |
+| This Action | `v1.0.2` (major tag `v1`) | `uses: NagaYu/composescope-action@v1` |
 | The bundled detector | `0.4.0` | `tool.version` in every report |
 | The engine packs | Docker Compose 5.8.1; podman-compose 1.6.0, 1.5.0, 1.3.0 (frozen) | `packs` (id and sha256) in every report |
 | The public command line it matches | `NagaYu/composescope` commit `a785cfa` | `vendor/MANIFEST.json` |
@@ -360,7 +360,6 @@ licence state. No licence information is ever written into a report.
   podman-compose 1.0.6, 1.1.0, 1.2.0 and 1.4.x have no pack (the public README's known gaps).
 - For podman-compose 1.3.0 the measured miss rate does not meet the reference threshold; see above.
 - The Action's code is public; the limits of the free tier are set by `EULA.md`, not by technical means.
-- The Action is not listed on GitHub Marketplace.
 - Contact for questions and reports: through the contact page at https://nagayu-portfolio.nagayu.workers.dev/en.
 
 ## Licences

@@ -21,8 +21,9 @@ TERMS_APPLIES = ("These terms apply to licence keys for the ComposeScope Action 
                  "`NagaYu/composescope-action`, from its first published version, `v1.0.0`.")
 TERMS_VERSION = "Terms version: 1, published with the ComposeScope Action `v1.0.0`."
 PRODUCT = "ComposeScope CI Licence (12 months)"
-# The sales start (v1.0.1): the version in the README's Versions table, and the Polar checkout in its price line.
-CURRENT_VERSION = "v1.0.1"
+# The version in the README's Versions table (v1.0.1: the sales start; v1.0.2: the Marketplace listing), and the
+# Polar checkout in its price line.
+CURRENT_VERSION = "v1.0.2"
 CHECKOUT_URL = "https://buy.polar.sh/polar_cl_Sz2gzxPTYgcEl4IAnysmVV2ucRYoz9StSqVCm2dSrRz"
 NOT_ON_SALE = ("not on sale", "sales have not started", "will be given here", "will be sold", "not for sale",
                "not sold yet", "identifiers of this build are not set", "polar identifiers are unset")
@@ -143,7 +144,7 @@ class Wording(unittest.TestCase):
                     self.assertNotIn(phrase, low)
 
     def test_terms_keep_the_first_version(self):
-        # the sales start is v1.0.1; the EULA and the paid terms (version 1) still apply from v1.0.0
+        # the current version is v1.0.2; the EULA and the paid terms (version 1) still apply from v1.0.0
         for name in ("EULA.md", "LICENSE-PAID-TERMS.md"):
             self.assertNotIn(CURRENT_VERSION, read(name), name)
 
@@ -179,9 +180,10 @@ class Wording(unittest.TestCase):
                     self.assertNotRegex(fh.read(), r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}", n)
 
     def test_marketplace_statement(self):
-        self.assertIn("The Action is not listed on GitHub Marketplace.", read("README.md"))
+        # v1.0.2: listed on GitHub Marketplace; README "Limits" and EULA §8 changed in the same commit
+        self.assertNotIn("not listed on GitHub Marketplace", read("README.md"))
         self.assertEqual(flat(section(read("EULA.md"), "8. GitHub Marketplace")),
-                         "The Action is not listed on GitHub Marketplace.")
+                         "The Action is listed on GitHub Marketplace.")
 
 
 class ActionYml(unittest.TestCase):
