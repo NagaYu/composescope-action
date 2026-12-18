@@ -1,0 +1,224 @@
+# ComposeScope GitHub Action (draft for NagaYu/composescope-action; not published).
+#
+# Steps (the IsoCheck Action's shape): the vendor check; licence, once per run whatever the mode (licence-prep, the
+# actions/cache restore, licence, the actions/cache save; the key is in the environment of licence-prep and licence
+# only); the scan (`--tier` is the licence step's `tier` output, checked against licence.json); cleanup.
+# This build's Polar identifiers are unset (wrapper/licence_config.py): every run is free (FREE_UNCONFIGURED) and the
+# licence step sends nothing, whatever key is given.
+# Every step runs Python with -X utf8 (UTF-8 mode, not affected by -E), so the reports are the same bytes on Windows.
+name: 'ComposeScope'
+description: 'Find where Docker Compose and podman-compose would run the same Compose file differently.'
+inputs:
+  mode:
+    description: 'scan (default) | diff | org. diff and org are paid; in the free tier diff falls back to a report-only scan of the head tree and org to one of the working tree (exit 0; input errors 2).'
+    required: false
+    default: 'scan'
+  licence-key:
+    description: 'The licence key, from a secret. Empty = free tier. Not used for a pull request from a fork (always free). Passed to the licence steps only.'
+    required: false
+    default: ''
+  path:
+    description: 'The tree to check, relative to the workspace. Empty = $GITHUB_WORKSPACE.'
+    required: false
+    default: ''
+  files:
+    description: 'One Compose file per line, relative to the tree root, checked in the order written. Empty = discovery (compose.yaml, compose.yml, docker-compose.yaml, docker-compose.yml anywhere in the tree).'
+    required: false
+    default: ''
+  podman:
+    description: 'The pinned podman-compose release to compare Docker Compose 5.8.1 with: 1.6.0 (default) | 1.5.0 | 1.3.0.'
+    required: false
+    default: '1.6.0'
+  env:
+    description: 'Declared environment variables, one KEY=VALUE per line (passed as --env). Others count as unset. Values can appear in the reports and the summary: do not pass secrets.'
+    required: false
+    default: ''
+  profiles:
+    description: 'Active Compose profiles, separated by spaces or new lines (passed as --profile).'
+    required: false
+    default: ''
+  no-dotenv:
+    description: '"true": ignore the .env beside each Compose file (passed as --no-dotenv). Default "false".'
+    required: false
+    default: 'false'
+  cannot-decide:
+    description: 'warn (default): a file the CLI cannot decide passes with a warning. fail: the Action exits 3 for it.'
+    required: false
+    default: 'warn'
+  out-dir:
+    description: 'Directory for reports/<n>.json (one report per file) and the paid outputs, relative to the workspace. Empty = $RUNNER_TEMP/composescope-out.'
+    required: false
+    default: ''
+  base-path:
+    description: 'Paid, mode diff: the base checkout, relative to the workspace (required; a sibling of head-path, never nested).'
+    required: false
+    default: ''
+  head-path:
+    description: 'Mode diff: the head checkout, relative to the workspace. Empty = path.'
+    required: false
+    default: ''
+  repos:
+    description: 'Paid, mode org: newline-separated paths of repositories already checked out, relative to the workspace (the Action never clones or fetches).'
+    required: false
+    default: ''
+  repos-file:
+    description: 'Paid, mode org: a file inside the workspace listing repository paths, one per line (blank lines and lines starting with # are skipped). Pooled with repos.'
+    required: false
+    default: ''
+  max-repos:
+    description: 'Paid, mode org: at most this many repositories are scanned, in path order; the rest are recorded as over-max-repos.'
+    required: false
+    default: '100'
+  fail-on:
+    description: 'Paid. Mode diff: new-difference (default) | none. Mode org: none (default, report only) | differs. Ignored in the free tier.'
+    required: false
+    default: ''
+  fail-on-cannot-decide:
+    description: 'Paid, mode diff: "true" also fails when a file can no longer be decided. Default "false".'
+    required: false
+    default: 'false'
+  on-licence-loss:
+    description: 'free (default): when the licence is lost (FREE_INVALID, FREE_EXPIRED), scan keeps its free exit code and diff / org become a report-only scan. fail: the step exits at least 1.'
+    required: false
+    default: 'free'
+  on-input-error:
+    description: 'fail (default): a file that cannot be read (or a listed file that is missing) fails the step with 2. warn: a warning and 0.'
+    required: false
+    default: 'fail'
+  on-error:
+    description: 'warn (default): an internal error of the wrapper or the detector is a warning and the step exits 0. A vendor MANIFEST mismatch is never covered by this: it always exits 2 without running the detector.'
+    required: false
+    default: 'warn'
+outputs:
+  licence-state:
+    description: 'The licence state this run used (for example FREE_NO_KEY, FREE_UNCONFIGURED, PAID_VERIFIED).'
+    value: ${{ steps.scan.outputs.licence-state }}
+  exit-code:
+    description: 'The exit code of the scan step (2 > 1 > 3 > 0 over all files).'
+    value: ${{ steps.scan.outputs.exit-code }}
+  report-paths:
+    description: 'Newline-separated paths of the report JSON files (one per file; the same bytes as the public CLI with --format json).'
+    value: ${{ steps.scan.outputs.report-paths }}
+  differs-count:
+    description: 'Number of files whose answer is "differs".'
+    value: ${{ steps.scan.outputs.differs-count }}
+  undecidable-count:
+    description: 'Number of files whose answer is "cannot decide".'
+    value: ${{ steps.scan.outputs.undecidable-count }}
+  finding-count:
+    description: 'Number of reported differences over all files (systematic naming differences not counted).'
+    value: ${{ steps.scan.outputs.finding-count }}
+  sarif-path:
+    description: 'Paid: path of the SARIF 2.1.0 file.'
+    value: ${{ steps.scan.outputs.sarif-path }}
+  junit-path:
+    description: 'Paid: path of the JUnit XML file.'
+    value: ${{ steps.scan.outputs.junit-path }}
+  diff-path:
+    description: 'Paid, mode diff: path of the composescope.diff/v1 file.'
+    value: ${{ steps.scan.outputs.diff-path }}
+  org-path:
+    description: 'Paid, mode org: path of the composescope.org-scan/v1 file.'
+    value: ${{ steps.scan.outputs.org-path }}
+  new-difference-count:
+    description: 'Paid, mode diff: number of differences the head has and the base does not.'
+    value: ${{ steps.scan.outputs.new-difference-count }}
+  gate:
+    description: 'Paid, modes diff and org: "pass" or "fail" (empty in mode scan).'
+    value: ${{ steps.scan.outputs.gate }}
+runs:
+  using: 'composite'
+  steps:
+    - id: py
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0 (same pin as the IsoCheck Action)
+      with:
+        python-version: '3.12'
+        update-environment: false
+    - id: vendor-check
+      shell: bash
+      env:
+        CS_PY: ${{ steps.py.outputs.python-path }}
+        CS_ACTION_PATH: ${{ github.action_path }}
+      run: cd "$CS_ACTION_PATH" && "$CS_PY" -E -s -B -X utf8 -m wrapper.vendor_check vendor
+    - id: init
+      shell: bash
+      run: |
+        set -euo pipefail
+        work="$(mktemp -d "${RUNNER_TEMP:?}/composescope.XXXXXXXX")"
+        echo "work=$work" >> "$GITHUB_OUTPUT"
+    - id: licence-prep
+      shell: bash
+      env:
+        CS_PY: ${{ steps.py.outputs.python-path }}
+        CS_ACTION_PATH: ${{ github.action_path }}
+        CS_WORK: ${{ steps.init.outputs.work }}
+        CS_LICENCE_KEY: ${{ inputs.licence-key }}
+        CS_REPOSITORY: ${{ github.repository }}
+        CS_PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+      run: cd "$CS_ACTION_PATH" && "$CS_PY" -E -s -B -X utf8 -m wrapper licence-prep --work "$CS_WORK"
+    - id: cache-restore
+      if: ${{ steps.licence-prep.outputs.cache-key != '' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0 (same pin as the IsoCheck Action)
+      with:
+        path: ${{ steps.licence-prep.outputs.cache-path }}
+        key: ${{ steps.licence-prep.outputs.cache-key }}
+        restore-keys: ${{ steps.licence-prep.outputs.cache-restore-prefix }}
+    - id: licence
+      shell: bash
+      env:
+        CS_PY: ${{ steps.py.outputs.python-path }}
+        CS_ACTION_PATH: ${{ github.action_path }}
+        CS_WORK: ${{ steps.init.outputs.work }}
+        CS_LICENCE_KEY: ${{ inputs.licence-key }}
+        CS_REPOSITORY: ${{ github.repository }}
+        CS_PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        CS_CACHE_PATH: ${{ steps.licence-prep.outputs.cache-path }}
+        CS_CACHE_HIT: ${{ steps.cache-restore.outputs.cache-hit }}
+      run: cd "$CS_ACTION_PATH" && "$CS_PY" -E -s -B -X utf8 -m wrapper licence --work "$CS_WORK"
+    - id: cache-save
+      if: ${{ steps.licence.outputs.cache-save == 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0 (same pin as the IsoCheck Action)
+      with:
+        path: ${{ steps.licence-prep.outputs.cache-path }}
+        key: ${{ steps.licence-prep.outputs.cache-key }}
+    - id: scan
+      shell: bash
+      env:
+        CS_PY: ${{ steps.py.outputs.python-path }}
+        CS_ACTION_PATH: ${{ github.action_path }}
+        CS_WORK: ${{ steps.init.outputs.work }}
+        CS_TIER: ${{ steps.licence.outputs.tier }}
+        CS_MODE: ${{ inputs.mode }}
+        CS_PATH: ${{ inputs.path }}
+        CS_FILES: ${{ inputs.files }}
+        CS_PODMAN: ${{ inputs.podman }}
+        CS_ENV: ${{ inputs.env }}
+        CS_PROFILES: ${{ inputs.profiles }}
+        CS_NO_DOTENV: ${{ inputs.no-dotenv }}
+        CS_CANNOT_DECIDE: ${{ inputs.cannot-decide }}
+        CS_OUT_DIR: ${{ inputs.out-dir }}
+        CS_BASE_PATH: ${{ inputs.base-path }}
+        CS_HEAD_PATH: ${{ inputs.head-path }}
+        CS_REPOS: ${{ inputs.repos }}
+        CS_REPOS_FILE: ${{ inputs.repos-file }}
+        CS_MAX_REPOS: ${{ inputs.max-repos }}
+        CS_FAIL_ON: ${{ inputs.fail-on }}
+        CS_FAIL_ON_CANNOT_DECIDE: ${{ inputs.fail-on-cannot-decide }}
+        CS_ON_LICENCE_LOSS: ${{ inputs.on-licence-loss }}
+        CS_ON_INPUT_ERROR: ${{ inputs.on-input-error }}
+        CS_ON_ERROR: ${{ inputs.on-error }}
+        CS_REPOSITORY: ${{ github.repository }}
+        CS_PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+      run: cd "$CS_ACTION_PATH" && "$CS_PY" -E -s -B -X utf8 -m wrapper scan --work "$CS_WORK" --tier "${CS_TIER:-free}"
+    - id: cleanup
+      if: ${{ always() && steps.init.outputs.work != '' }}
+      shell: bash
+      env:
+        CS_PY: ${{ steps.py.outputs.python-path }}
+        CS_ACTION_PATH: ${{ github.action_path }}
+        CS_WORK: ${{ steps.init.outputs.work }}
+        CS_CACHE_PATH: ${{ steps.licence-prep.outputs.cache-path }}
+      run: cd "$CS_ACTION_PATH" && "$CS_PY" -E -s -B -X utf8 -m wrapper cleanup --work "$CS_WORK"
+branding:
+  icon: 'layers'
+  color: 'orange'
