@@ -1,10 +1,10 @@
-# ComposeScope GitHub Action (draft for NagaYu/composescope-action; not published).
+# ComposeScope GitHub Action (NagaYu/composescope-action).
 #
 # Steps (the IsoCheck Action's shape): the vendor check; licence, once per run whatever the mode (licence-prep, the
 # actions/cache restore, licence, the actions/cache save; the key is in the environment of licence-prep and licence
 # only); the scan (`--tier` is the licence step's `tier` output, checked against licence.json); cleanup.
-# This build's Polar identifiers are unset (wrapper/licence_config.py): every run is free (FREE_UNCONFIGURED) and the
-# licence step sends nothing, whatever key is given.
+# This build's Polar identifiers are set (wrapper/licence_config.py): without a key, or on a pull request from a fork,
+# the run is free and the licence step sends nothing; with a key it sends the key and the two identifiers once per run.
 # Every step runs Python with -X utf8 (UTF-8 mode, not affected by -E), so the reports are the same bytes on Windows.
 name: 'ComposeScope'
 description: 'Find where Docker Compose and podman-compose would run the same Compose file differently.'

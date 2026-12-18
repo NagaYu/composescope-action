@@ -10,7 +10,7 @@ import harness as H
 class Scan(unittest.TestCase):
     def setUp(self):
         self.e = H.Env()
-        self.e.licence("")   # FREE_UNCONFIGURED in this build
+        self.e.licence("")   # FREE_NO_KEY: no key, nothing sent
 
     def tearDown(self):
         self.e.close()
@@ -28,7 +28,7 @@ class Scan(unittest.TestCase):
             self.assertEqual(H.read_bytes(p), ref, rel)
         self.assertEqual(out["differs-count"], "1")
         self.assertEqual(out["finding-count"], "1")
-        self.assertEqual(out["licence-state"], "FREE_UNCONFIGURED")
+        self.assertEqual(out["licence-state"], "FREE_NO_KEY")
         self.assertEqual(out["sarif-path"], "")
         idx = H.load(os.path.join(self.e.out_dir(), "reports", "index.json"))
         self.assertEqual([f["path"] for f in idx["files"]], ["compose.yml", "svc/docker-compose.yaml"])

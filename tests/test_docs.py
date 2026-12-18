@@ -21,6 +21,11 @@ TERMS_APPLIES = ("These terms apply to licence keys for the ComposeScope Action 
                  "`NagaYu/composescope-action`, from its first published version, `v1.0.0`.")
 TERMS_VERSION = "Terms version: 1, published with the ComposeScope Action `v1.0.0`."
 PRODUCT = "ComposeScope CI Licence (12 months)"
+# The sales start (v1.0.1): the version in the README's Versions table, and the Polar checkout in its price line.
+CURRENT_VERSION = "v1.0.1"
+CHECKOUT_URL = "https://buy.polar.sh/polar_cl_Sz2gzxPTYgcEl4IAnysmVV2ucRYoz9StSqVCm2dSrRz"
+NOT_ON_SALE = ("not on sale", "sales have not started", "will be given here", "will be sold", "not for sale",
+               "not sold yet", "identifiers of this build are not set", "polar identifiers are unset")
 PORTFOLIO = "https://nagayu-portfolio.nagayu.workers.dev/en"
 DOCS = ("README.md", "EULA.md", "LICENSE-PAID-TERMS.md", "THIRD_PARTY.md", "DEVELOPMENT.md", "action.yml")
 # GitHub's branding.icon list omits these Feather icons (docs.github.com, metadata syntax, read 2026-12-18).
@@ -75,7 +80,8 @@ class Applicability(unittest.TestCase):
         self.assertIn('product "%s"' % PRODUCT, t)
 
     def test_first_version_is_named_consistently(self):
-        self.assertIn("| This Action | `v1.0.0` (major tag `v1`)", read("README.md"))
+        self.assertIn("Its first published version is `v1.0.0`", flat(read("README.md")))
+        self.assertIn("| This Action | `%s` (major tag `v1`)" % CURRENT_VERSION, read("README.md"))
         for name in ("THIRD_PARTY.md", "DEVELOPMENT.md"):
             self.assertIn("first published version `v1.0.0`", flat(read(name)), name)
 
@@ -114,13 +120,32 @@ class Wording(unittest.TestCase):
                       flat(read("LICENSE-PAID-TERMS.md")))
         self.assertIn("Within **14 days** of purchase", read("LICENSE-PAID-TERMS.md"))
 
-    def test_not_on_sale_while_unconfigured(self):
-        r = read("README.md")
-        if licence_config.ORGANIZATION_ID is None:
-            self.assertIn("**Licence keys are not on sale yet.**", r)
-            self.assertIn("**Sales have not started; the checkout link will be given here when they do.**", r)
-            for name in DOCS:
-                self.assertNotIn("buy.polar.sh", read(name), name)
+    def test_on_sale_with_the_identifiers_set(self):
+        self.assertIsNotNone(licence_config.ORGANIZATION_ID)
+        self.assertIsNotNone(licence_config.BENEFIT_ID)
+        paid = flat(section(read("README.md"), "Free and paid"))
+        self.assertIn("Licence keys are sold through Polar, the merchant of record. Buy a licence key: <%s>."
+                      % CHECKOUT_URL, paid)
+        self.assertRegex(CHECKOUT_URL, r"^https://buy\.polar\.sh/polar_cl_[A-Za-z0-9]+$")
+        self.assertEqual(read("README.md").count(CHECKOUT_URL), 1)
+        self.assertEqual(read("README.md").count("buy.polar.sh"), 1)
+        self.assertIn("**The Polar organisation and benefit identifiers of this build are set** "
+                      "(`wrapper/licence_config.py`)", flat(read("README.md")))
+        for name in ("EULA.md", "LICENSE-PAID-TERMS.md", "THIRD_PARTY.md", "action.yml"):
+            self.assertNotIn("buy.polar.sh", read(name), name)
+
+    def test_no_not_on_sale_wording(self):
+        # DEVELOPMENT.md keeps the sales-start conditions, which quote the old wording
+        for name in ("README.md", "EULA.md", "LICENSE-PAID-TERMS.md", "THIRD_PARTY.md", "action.yml"):
+            low = flat(read(name)).lower()
+            for phrase in NOT_ON_SALE:
+                with self.subTest(doc=name, phrase=phrase):
+                    self.assertNotIn(phrase, low)
+
+    def test_terms_keep_the_first_version(self):
+        # the sales start is v1.0.1; the EULA and the paid terms (version 1) still apply from v1.0.0
+        for name in ("EULA.md", "LICENSE-PAID-TERMS.md"):
+            self.assertNotIn(CURRENT_VERSION, read(name), name)
 
     def test_disclosures_are_kept(self):
         r = flat(read("README.md"))

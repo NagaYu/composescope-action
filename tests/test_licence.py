@@ -1,5 +1,7 @@
-"""The licence steps: this build is unconfigured (nothing is sent, every run is free), and the copied state machine
-still works end to end against the fake Polar server once identifiers are set (in memory only)."""
+"""The licence steps: this build carries ComposeScope's own Polar identifiers (from v1.0.1), and the processes send
+them, and only them, to a fake Polar server on 127.0.0.1 (a copy of the Action pointed at it); a build with the
+identifiers unset still sends nothing and every run is free; and the copied state machine works end to end against
+the fake server. No test sends a request to Polar."""
 import json
 import os
 import socket
@@ -13,17 +15,78 @@ from wrapper import __main__ as M
 from wrapper import licence, licence_config, licence_state, polar
 
 
-class Unconfigured(unittest.TestCase):
-    """While licence_config's identifiers are None, a key opens nothing and nothing is sent (IsoCheck §9.1)."""
+PRODUCTION_ORG = "0678842d-a066-46a8-a821-dbb478c11ab5"       # ComposeScope's Polar organisation
+PRODUCTION_BENEFIT = "aa07b299-6535-44cb-be76-7dd5b370599e"   # its License Keys benefit
 
-    def test_identifiers_are_unset_in_this_build(self):
-        self.assertIsNone(licence_config.ORGANIZATION_ID)
-        self.assertIsNone(licence_config.BENEFIT_ID)
+
+class Identifiers(unittest.TestCase):
+    """The production identifiers ship in this build; a copy of the Action pointed at the fake server sends them."""
+
+    def setUp(self):
+        self.fake = PF.FakePolar()
+        self.e = H.Env()
+        self.e.action = H.action_copy(os.path.join(self.e.root, "action"), self.fake.base, unset=False)
+
+    def tearDown(self):
+        self.fake.close()
+        self.e.close()
+
+    def test_identifiers_are_set_in_this_build(self):
+        self.assertEqual(licence_config.ORGANIZATION_ID, PRODUCTION_ORG)
+        self.assertEqual(licence_config.BENEFIT_ID, PRODUCTION_BENEFIT)
+        self.assertTrue(licence.identifiers_set(licence_config.ORGANIZATION_ID, licence_config.BENEFIT_ID))
         self.assertEqual(licence_config.BASE_URL, polar.PRODUCTION)
+        self.assertEqual(licence_config.provider_ref(),
+                         {"organization_id": PRODUCTION_ORG, "benefit_id": PRODUCTION_BENEFIT})
+        self.assertNotIn(PRODUCTION_ORG, (PF.ORG, PF.BENEFIT, PF.OTHER_BENEFIT))
+        self.assertNotIn(PRODUCTION_BENEFIT, (PF.ORG, PF.BENEFIT, PF.OTHER_BENEFIT))
+
+    def test_the_copy_differs_only_in_the_endpoint(self):
+        with open(os.path.join(H.ACTION, "wrapper", "licence_config.py"), encoding="utf-8") as fh:
+            shipped = fh.read().splitlines()
+        with open(os.path.join(self.e.action, "wrapper", "licence_config.py"), encoding="utf-8") as fh:
+            copy = fh.read().splitlines()
+        changed = [(a, b) for a, b in zip(shipped, copy) if a != b]
+        self.assertEqual(len(shipped), len(copy))
+        self.assertEqual(changed, [("BASE_URL = polar.PRODUCTION", "BASE_URL = %r" % self.fake.base)])
+
+    def test_without_a_key_nothing_is_sent_as_a_process(self):
+        rc, out, _, _ = self.e.step("licence-prep", extra={"CS_LICENCE_KEY": ""})
+        self.assertEqual((out["cache-key"], out["cache-path"]), ("", ""))
+        rc, out, _, _ = self.e.licence("")
+        self.assertEqual(out["tier"], "free")
+        self.assertEqual(H.load(os.path.join(self.e.work, "licence.json"))["state"], "FREE_NO_KEY")
+        self.assertEqual(self.fake.requests, [])
+
+    def test_a_key_is_sent_with_the_production_identifiers_as_a_process(self):
+        good, other = PF.key("production-valid"), PF.key("production-other-benefit")
+        self.fake.registry = {good: (PRODUCTION_ORG, PRODUCTION_BENEFIT), other: (PRODUCTION_ORG, PF.OTHER_BENEFIT)}
+        self.fake.behaviours[good] = ("200", "2099-01-01T00:00:00Z")
+        self.fake.behaviours[other] = ("200", "2099-01-01T00:00:00Z")
+        rc, out, _, _ = self.e.step("licence-prep", extra={"CS_LICENCE_KEY": good})
+        self.assertTrue(out["cache-key"].startswith(licence.CACHE_PREFIX))
+        rc, out, stdout, stderr = self.e.licence(good)
+        self.assertEqual(out["tier"], "paid")
+        self.assertEqual(H.load(os.path.join(self.e.work, "licence.json"))["state"], "PAID_VERIFIED")
+        self.assertNotIn(good, stdout + stderr)
+        self.assertEqual(len(self.fake.requests), 1)
+        self.assertEqual(self.fake.requests[0]["sent"],
+                         {"organization_id": PRODUCTION_ORG, "benefit_id": PRODUCTION_BENEFIT})
+        self.assertEqual(sorted(json.loads(self.fake.requests[0]["body"])), ["benefit_id", "key", "organization_id"])
+        rc, out, _, _ = self.e.licence(other)   # a key of another benefit of the organisation opens nothing
+        self.assertEqual(out["tier"], "free")
+        self.assertEqual(H.load(os.path.join(self.e.work, "licence.json"))["state"], "FREE_INVALID")
+
+
+class Unconfigured(unittest.TestCase):
+    """With licence_config's identifiers None, a key opens nothing and nothing is sent (IsoCheck §9.1). This build has
+    them set, so the state is made in memory, or in a copy of the Action for a real process."""
 
     def test_a_key_gives_free_unconfigured_as_a_process(self):
+        fake = PF.FakePolar()
         e = H.Env()
         try:
+            e.action = H.action_copy(os.path.join(e.root, "action"), fake.base, unset=True)
             rc, out, stdout, stderr = e.step("licence-prep", extra={"CS_LICENCE_KEY": "any-key"})
             self.assertEqual((out["cache-key"], out["cache-path"]), ("", ""))
             rc, out, stdout, stderr = e.licence("any-key")
@@ -34,13 +97,17 @@ class Unconfigured(unittest.TestCase):
             rc, out, _, _ = e.scan("paid")   # a forged tier is checked against licence.json
             self.assertEqual(out["licence-state"], "")
             self.assertEqual(out["sarif-path"], "")
+            self.assertEqual(fake.requests, [])
         finally:
+            fake.close()
             e.close()
 
     def test_nothing_is_sent(self):
         def no_network(*a, **k):
             raise AssertionError("network used")
-        with mock.patch.object(socket, "create_connection", no_network), \
+        with mock.patch.object(licence_config, "ORGANIZATION_ID", None), \
+                mock.patch.object(licence_config, "BENEFIT_ID", None), \
+                mock.patch.object(socket, "create_connection", no_network), \
                 mock.patch.object(socket.socket, "connect", no_network), \
                 mock.patch.object(polar.PolarAdapter, "validate", no_network):
             doc, save = licence.run("some-key", "", "", licence_config.adapter(), licence_config.provider_ref())

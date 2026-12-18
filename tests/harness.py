@@ -3,6 +3,7 @@ directory), with a temporary workspace, RUNNER_TEMP, GITHUB_OUTPUT and GITHUB_ST
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,28 @@ def write(root, rel, text):
     return p
 
 
+def action_copy(dst, base_url, unset):
+    """A copy of the Action's code under dst (wrapper/ and vendor/, as shipped), for real processes: its
+    licence_config.py points at base_url (a fake server on 127.0.0.1) and, if unset, has the identifiers None. The
+    shipped files are not changed (the IsoCheck Action's tests do the same). Returns dst; set Env.action to it."""
+    skip = shutil.ignore_patterns("__pycache__", "*.pyc")
+    for sub in ("wrapper", "vendor"):
+        shutil.copytree(os.path.join(ACTION, sub), os.path.join(dst, sub), ignore=skip)
+    path = os.path.join(dst, "wrapper", "licence_config.py")
+    with open(path, encoding="utf-8") as fh:
+        src = fh.read()
+    subs = [(r"^BASE_URL = .*$", "BASE_URL = %r" % base_url)]
+    if unset:
+        subs += [(r"^ORGANIZATION_ID = .*$", "ORGANIZATION_ID = None"), (r"^BENEFIT_ID = .*$", "BENEFIT_ID = None")]
+    for pattern, line in subs:
+        src, n = re.subn(pattern, line, src, flags=re.M)
+        if n != 1:
+            raise AssertionError("licence_config.py: %s matched %d lines" % (pattern, n))
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(src)
+    return dst
+
+
 def read_outputs(path):
     out = {}
     if not os.path.exists(path):
@@ -57,6 +80,7 @@ class Env(object):
     """A workspace and the runner's files. Call .step(...) for each wrapper step."""
 
     def __init__(self):
+        self.action = ACTION   # or a copy made by action_copy()
         self.root = tempfile.mkdtemp(prefix="cs-test-")
         self.ws = os.path.join(self.root, "workspace", "proj")
         self.rt = os.path.join(self.root, "runner-temp")
@@ -79,7 +103,7 @@ class Env(object):
     def step(self, *args, extra=None):
         env = self.base_env(extra)
         p = subprocess.run([sys.executable, "-E", "-s", "-B", "-X", "utf8", "-m", "wrapper"] + list(args)
-                           + ["--work", self.work], cwd=ACTION, env=env, stdout=subprocess.PIPE,
+                           + ["--work", self.work], cwd=self.action, env=env, stdout=subprocess.PIPE,
                            stderr=subprocess.PIPE)
         return p.returncode, read_outputs(env["GITHUB_OUTPUT"]), p.stdout.decode("utf-8"), p.stderr.decode("utf-8")
 

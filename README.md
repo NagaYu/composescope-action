@@ -5,8 +5,8 @@
 > This README, `EULA.md` and `LICENSE-PAID-TERMS.md` have not been reviewed by a lawyer, and nothing here is legal
 > advice.
 >
-> **Licence keys are not on sale yet.** The Polar organisation and benefit identifiers of this build are not set
-> (`wrapper/licence_config.py`): every run is free, and the Action sends nothing even when a key is given.
+> **The Polar organisation and benefit identifiers of this build are set** (`wrapper/licence_config.py`): a licence
+> key given to the Action is verified with the licence service once per run (see "Data, the network and the cache").
 
 ComposeScope reads your Compose files and tells you, before you run anything, where Docker Compose and podman-compose
 would realise them differently. The answer for a file is *differs*, *no difference* or *cannot decide*. Every reported
@@ -26,7 +26,7 @@ estimate only (a conditional GO). *Cannot decide* is not a pass. Details: [How w
 
 | Part | Version | Where it shows |
 |---|---|---|
-| This Action | `v1.0.0` (major tag `v1`) | `uses: NagaYu/composescope-action@v1` |
+| This Action | `v1.0.1` (major tag `v1`) | `uses: NagaYu/composescope-action@v1` |
 | The bundled detector | `0.4.0` | `tool.version` in every report |
 | The engine packs | Docker Compose 5.8.1; podman-compose 1.6.0, 1.5.0, 1.3.0 (frozen) | `packs` (id and sha256) in every report |
 | The public command line it matches | `NagaYu/composescope` commit `a785cfa` | `vendor/MANIFEST.json` |
@@ -106,8 +106,8 @@ which tool is right, and a reported difference is not a claim that either tool h
 - **You may gate on the free output**: failing a job or blocking a merge on the free exit code, the report JSON or
   the annotations is allowed (`EULA.md` §2).
 - **Price**: US$240 per GitHub account for 12 months, a single payment that does not renew automatically
-  (`LICENSE-PAID-TERMS.md` §5); refund within 14 days (§12). Licence keys will be sold through Polar, the merchant of
-  record. **Sales have not started; the checkout link will be given here when they do.**
+  (`LICENSE-PAID-TERMS.md` §5); refund within 14 days (§12). Licence keys are sold through Polar, the merchant of
+  record. Buy a licence key: <https://buy.polar.sh/polar_cl_Sz2gzxPTYgcEl4IAnysmVV2ucRYoz9StSqVCm2dSrRz>.
 - What you buy is the pull-request diff and the organisation-wide scan. SARIF and JUnit come with them and are not
   sold on their own. The price is set to test demand: no public price for a comparable cross-tool Compose audit has
   been found to anchor it.
