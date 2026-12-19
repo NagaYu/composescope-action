@@ -1,7 +1,7 @@
 {
   "detector": {
     "name": "composescope",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "files": [
     {
@@ -9,91 +9,126 @@
       "git_blob": "6411a09a148e4f53ac69288c198f9f78ed058246",
       "path": "LICENSE",
       "sha256": "134c604e1669180cae992250cd9da49653d319401f63f9cdf29cce34ff16bdb8",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:LICENSE"
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:LICENSE"
     },
     {
       "bytes": 236,
-      "git_blob": "03c1ededb9442be92d12c23712c1aa4e9f0ff11f",
+      "git_blob": "bb132aac72616cb5276e6504f4329f1cb03d694c",
       "path": "composescope/__init__.py",
-      "sha256": "b6b7469af9ba0934b1cd665e44b722ef8f3cc27d0f1009d396369d599f3ca910",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/__init__.py"
+      "sha256": "874c1ef38be95d8f369d9a6a547c310f61d43fe31c43b34892205473cf78d3ec",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/__init__.py"
     },
     {
       "bytes": 52,
       "git_blob": "dd8a8c90e6b7af74ed3657ef5b74aaa5ebf0abd4",
       "path": "composescope/__main__.py",
       "sha256": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/__main__.py"
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/__main__.py"
     },
     {
-      "bytes": 2893,
-      "git_blob": "f34e035078098323a3f3588ac03aedfd393cb33b",
+      "bytes": 3049,
+      "git_blob": "3c43b23245423a66d9fba0f27caeb2aed2a53983",
       "path": "composescope/cli.py",
-      "sha256": "91a2abd21060befc06c632af0cc6e2efc7db0f507153c7ecdd08c5acb76b03c2",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/cli.py"
+      "sha256": "9a2f70ae58c7dc965f139601378dd6436790626fa2593caa8a4ff4b50eec4650",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/cli.py"
     },
     {
-      "bytes": 7358,
-      "git_blob": "53d6f14421f74274e01b8122c08895514095dcf5",
+      "bytes": 8810,
+      "git_blob": "c9a445b9ac03bfc658ef29c90e341f85604dac64",
       "path": "composescope/core.py",
-      "sha256": "bdb28f67e2042011137a8bbb663f5b2a656057f05d3d4abd61c996482f3d739a",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/core.py"
+      "sha256": "7e453773fc96eb054aab80584062bc741d1ebe0c9664537f7fb29e6099249480",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/core.py"
     },
     {
-      "bytes": 9441,
-      "git_blob": "ac53e3eaa03c0cd6efd0a98edfeb1e3e19820620",
+      "bytes": 9678,
+      "git_blob": "816176008ab2014bcdd4e80550d65cd830708601",
       "path": "composescope/interp.py",
-      "sha256": "cee9becc2a17b121735a10f381d98bf60e82097f53fee09646a6161888a7bea3",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/interp.py"
+      "sha256": "a334dc6f96dd5d6b75efaf20ab2bbc33e7360368e0ec8b9e0ea61728760090c7",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/interp.py"
     },
     {
       "bytes": 3788,
       "git_blob": "c290b0ff03c538b6f46cdf826685fadd05ef762c",
       "path": "composescope/packs/docker-compose-5.8.1.json",
       "sha256": "163785e9ea031e08bda49c925b01edde67967261d2dcdd51e6bfa2581aae7cc6",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/packs/docker-compose-5.8.1.json"
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/packs/docker-compose-5.8.1.json"
     },
     {
       "bytes": 3061,
       "git_blob": "f702b053d2d029dab16e06f090f8866370fe0a1a",
       "path": "composescope/packs/podman-compose-1.3.0.json",
       "sha256": "a0998b400b7b3a29a8df3f06cb25eb0113738425eaef4b7ba44134241a918797",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/packs/podman-compose-1.3.0.json"
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/packs/podman-compose-1.3.0.json"
     },
     {
       "bytes": 2919,
       "git_blob": "72bbb99a04ad3d8ec8bbca0c7c8719aaece83c0b",
       "path": "composescope/packs/podman-compose-1.5.0.json",
       "sha256": "ea7b68e2020a58570b06880a31ba23bba99d54b3fb9a60c71e62c3720ae41934",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/packs/podman-compose-1.5.0.json"
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/packs/podman-compose-1.5.0.json"
     },
     {
       "bytes": 2315,
       "git_blob": "8b1f5b33e2ee017a8853d20b8af74758e1ad1edf",
       "path": "composescope/packs/podman-compose-1.6.0.json",
       "sha256": "9ecaf0ef313351bd9c3486ed2adafdc78941b1dbf94612fd4a1183646c7ecaec",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/packs/podman-compose-1.6.0.json"
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/packs/podman-compose-1.6.0.json"
     },
     {
-      "bytes": 65953,
-      "git_blob": "ed6ae312957e7c72413ea3a395978e57ee4d391d",
+      "bytes": 97308,
+      "git_blob": "4d05aa32a483b425d81d59cc8ff34648934a75db",
       "path": "composescope/rules.py",
-      "sha256": "7690df0d8f23c5f5a1ac0ad5953be5b1c22560c01661ec7651e446abc7261481",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/rules.py"
+      "sha256": "c43dc07e6e80ce9e707551c90c341e492ae1bbb62c2c7afd7ff55f07eb75c30a",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/rules.py"
+    },
+    {
+      "bytes": 31526,
+      "git_blob": "1c8abada264ea2b75a660e828164be2154e415a6",
+      "path": "composescope/schema.py",
+      "sha256": "94c6d89dfd9ddac2bf4a0e4f3bc6637cd0fc2c8fb107bafbaf4f522bf8238372",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/schema.py"
+    },
+    {
+      "bytes": 207746,
+      "git_blob": "a961eb7ea9a5ae2742587eac33875be2b2097ab8",
+      "path": "composescope/schema_table.json",
+      "sha256": "ce21969b09d387583a810f7e656c6baf6f9627c3af4f2b0367e080e991d56463",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/schema_table.json"
     },
     {
       "bytes": 3251,
       "git_blob": "d0292af029b5dbfa7fc030af0dcc499bd24f5333",
       "path": "composescope/shellwords.py",
       "sha256": "75975ad74a00222eb575d902af99a5043018e972fa27ba02eb15d28e84918a92",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/shellwords.py"
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/shellwords.py"
     },
     {
-      "bytes": 9807,
-      "git_blob": "a3c8287830502a256844c192c982ae848714a7b3",
+      "bytes": 10781,
+      "git_blob": "1d97deaf401e417aea4c30756777dbbac9f31934",
+      "path": "composescope/spec/LICENSE",
+      "sha256": "0cf8ecf3c6408cd2728532ce55ac3b5daca4f645d3458e3cc0bfb26dbccd2888",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/spec/LICENSE"
+    },
+    {
+      "bytes": 75,
+      "git_blob": "9c2755477e7dfea0e653b94909c80f22daecbdff",
+      "path": "composescope/spec/NOTICE",
+      "sha256": "b81015606d10bb8640c2f5bf6d71ecbbad62bb8182a760bf7ef5ae36c52f2d86",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/spec/NOTICE"
+    },
+    {
+      "bytes": 91542,
+      "git_blob": "4c41e2e5d4b9c5f6e61733e09e6cb8cdc77deef7",
+      "path": "composescope/spec/compose-spec.v2.17.0.json",
+      "sha256": "49eb9a1e1de41315949f302f8e6221bb42acd6038977f7c0974e38596ec4cdf6",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/spec/compose-spec.v2.17.0.json"
+    },
+    {
+      "bytes": 18783,
+      "git_blob": "57ed7f9c2d221491421f144539905d7d77d65bd8",
       "path": "composescope/yamlio.py",
-      "sha256": "7381f865f11beb1100ed120babaf0bcd03554001096dbb4765f42878dab309aa",
-      "source": "NagaYu/composescope@a785cfa4ed77a34c6b699b8333b459a5d2ecb64a:composescope/yamlio.py"
+      "sha256": "76dcbcd936031340fe65cab9825e520449fd2a6d3b790b79d1f263406a72e747",
+      "source": "NagaYu/composescope@31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f:composescope/yamlio.py"
     },
     {
       "bytes": 1101,
@@ -223,9 +258,9 @@
     }
   ],
   "public_release": {
-    "commit": "a785cfa4ed77a34c6b699b8333b459a5d2ecb64a",
-    "composescope_tree": "9f9d39c1e924652b334c4f095fce9d86ff06e351",
-    "note": "the public repository has no tags; the commit is its main at 0.4.0",
+    "commit": "31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f",
+    "composescope_tree": "4218fcc6796e90cfd19155035e0d74198ee9b7f1",
+    "note": "the public repository has no tags; the commit is its main at 0.5.0",
     "repo": "NagaYu/composescope",
     "tag": null
   },

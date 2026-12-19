@@ -28,7 +28,7 @@ class Paid(unittest.TestCase):
         self.assertEqual([r["ruleId"] for r in res], ["K19.env_passthrough_dotenv"])
         loc = res[0]["locations"][0]["physicalLocation"]
         self.assertEqual((loc["artifactLocation"]["uri"], loc["region"]["startLine"]), ("compose.yml", 5))
-        self.assertEqual(s["runs"][0]["tool"]["driver"]["version"], "0.4.0")
+        self.assertEqual(s["runs"][0]["tool"]["driver"]["version"], "0.5.0")
         j = ET.parse(out["junit-path"]).getroot()
         self.assertEqual(j.get("failures"), "1")
         code, ref = H.reference(self.e.ws, "compose.yml", "--podman", "1.3.0")

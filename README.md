@@ -26,11 +26,12 @@ estimate only (a conditional GO). *Cannot decide* is not a pass. Details: [How w
 
 | Part | Version | Where it shows |
 |---|---|---|
-| This Action | `v1.0.2` (major tag `v1`) | `uses: NagaYu/composescope-action@v1` |
-| The bundled detector | `0.4.0` | `tool.version` in every report |
+| This Action | `v1.0.3` (major tag `v1`) | `uses: NagaYu/composescope-action@v1` |
+| The bundled detector | `0.5.0` (from `v1.0.3`; `v1.0.0`–`v1.0.2` bundle `0.4.0`) | `tool.version` in every report |
 | The engine packs | Docker Compose 5.8.1; podman-compose 1.6.0, 1.5.0, 1.3.0 (frozen) | `packs` (id and sha256) in every report |
-| The public command line it matches | `NagaYu/composescope` commit `a785cfa` | `vendor/MANIFEST.json` |
+| The public command line it matches | `NagaYu/composescope` commit `31d41ae` | `vendor/MANIFEST.json` |
 | PyYAML (bundled) | `6.0.3`, pure Python | `THIRD_PARTY.md` |
+| Compose Specification schema (bundled with the detector) | compose-go `v2.17.0`, Apache-2.0 | `THIRD_PARTY.md` |
 | Python on the runner | `3.12` (`actions/setup-python`) | — |
 
 ## How well it works
@@ -65,6 +66,18 @@ thresholds are the 1.6.0 ones, as a reference):
 For 1.3.0 the miss rate **does not meet** the < 1% reference threshold. Any corrected figure would be measured after
 the fact, so none is given.
 
+**Detector 0.5.0, measured after the fact** (bundled from `v1.0.3`). 0.5.0 fixes the defects an adversarial fuzz audit
+found. It was written after the figures above were known, so these figures are **not** a pre-registered result; the
+tables above stay the evaluation of record. Same 444 files, same engine records; 3 files change per release:
+
+| | 1.6.0 | 1.5.0 | 1.3.0 |
+|---|---|---|---|
+| Reported differences that are real (file × class) | 42/45 = 93.3% (Wilson 95%: 82.1–97.7%) | 48/51 = 94.1% | 147/147 = 100% |
+| Files reported *no difference* that do differ | 1/247 = 0.40% (Wilson 95%: 0.07–2.26%) | 1/243 = 0.41% | 3/175 = 1.71% (Wilson 95%: 0.58–4.92%) |
+
+For 1.3.0 the miss rate still **does not meet** the < 1% reference threshold. The public README lists the known gaps
+of 0.5.0.
+
 What these numbers do not show: precision per rule, behaviour on private Compose files, run-time effects, or results
 on hosts other than the one measured (macOS arm64).
 
@@ -74,7 +87,7 @@ For each Compose file, the bundled detector (byte for byte the public command li
 how the two pinned tools realise it and reports:
 
 - **differs** — at least one difference, each with its line, YAML path, rule, what each tool does, the condition, and
-  the evidence (`probe:`, `src:`, `issue:`, `pack:`, `private-sample:` references; see the public README);
+  the evidence (`probe:` to `probe4:`, `src:`, `issue:`, `pack:`, `private-sample:` references; see the public README);
 - **no difference** — no rule fired and nothing made the file undecidable. A statement about the rules ComposeScope
   has, not a guarantee;
 - **cannot decide** — the result depends on something the file does not contain (an unset variable, a variable only
@@ -366,6 +379,7 @@ licence state. No licence information is ever written into a report.
 
 - `EULA.md` — the terms for using the Action without a paid licence key (the free tier), including commercial use.
 - `LICENSE-PAID-TERMS.md` — the terms of the paid licence.
-- `THIRD_PARTY.md` — bundled and used third-party material (PyYAML, the GitHub Actions).
+- `THIRD_PARTY.md` — bundled and used third-party material (PyYAML, the Compose Specification schema, the GitHub
+  Actions).
 - `vendor/LICENSE` — a record copy of the public ComposeScope repository's licence. That licence permits evaluation
   only; running the detector inside this Action is permitted by `EULA.md` and `LICENSE-PAID-TERMS.md`, not by it.

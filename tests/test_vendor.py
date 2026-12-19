@@ -35,9 +35,9 @@ class Manifest(unittest.TestCase):
         self.assertEqual(m["schema"], "composescope.vendor-manifest/v1")
         self.assertEqual(m["public_release"]["commit"], b.PUBLIC_COMMIT)
         self.assertEqual(m["public_release"]["composescope_tree"], b.PUBLIC_TREE)
-        self.assertEqual(m["detector"], {"name": "composescope", "version": "0.4.0"})
+        self.assertEqual(m["detector"], {"name": "composescope", "version": "0.5.0"})
         paths = [f["path"] for f in m["files"]]
-        self.assertEqual(len([p for p in paths if p.startswith("composescope/")]), 12)
+        self.assertEqual(len([p for p in paths if p.startswith("composescope/")]), 17)
         self.assertEqual(len([p for p in paths if p.startswith("yaml/")]), 18)
         self.assertIn("LICENSE", paths)
 

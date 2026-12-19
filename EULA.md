@@ -19,7 +19,11 @@ without a valid paid licence key ("the free tier"). The Action includes:
 
 - the ComposeScope detector and its engine packs, bundled in `vendor/composescope/` ("the bundled detector");
 - PyYAML, bundled in `vendor/yaml/`, which is third-party software under its own MIT licence (`THIRD_PARTY.md`); this
-  licence does not restrict what PyYAML's licence allows.
+  licence does not restrict what PyYAML's licence allows;
+- the Compose Specification schema, bundled with the detector in `vendor/composescope/spec/`
+  (`compose-spec.v2.17.0.json`, from compose-go v2.17.0), which is third-party material under the Apache License 2.0
+  (`THIRD_PARTY.md`, `vendor/composescope/spec/LICENSE` and `NOTICE`); this licence does not restrict what that
+  licence allows.
 
 Use with a valid paid licence key is governed by `LICENSE-PAID-TERMS.md`.
 

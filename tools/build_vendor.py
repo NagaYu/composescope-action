@@ -5,7 +5,7 @@
 What it writes (and nothing else under vendor/):
 
   vendor/composescope/      the detector, byte for byte from the public commit PUBLIC_COMMIT (`git show`), the tree
-                            `composescope/` of which must be PUBLIC_TREE (ComposeScope 0.4.0);
+                            `composescope/` of which must be PUBLIC_TREE (ComposeScope 0.5.0);
   vendor/LICENSE            a record copy of the public repository's LICENSE at that commit (evaluation only; inside
                             the Action the detector runs under EULA.md and LICENSE-PAID-TERMS.md, not under it);
   vendor/yaml/              PyYAML 6.0.3, the 17 pure-Python modules and its LICENSE, byte for byte as bundled in the
@@ -25,9 +25,9 @@ import subprocess
 import sys
 
 PUBLIC_REPO = "NagaYu/composescope"
-PUBLIC_COMMIT = "a785cfa4ed77a34c6b699b8333b459a5d2ecb64a"   # "ComposeScope 0.4.0: public evaluation copy"
-PUBLIC_TREE = "9f9d39c1e924652b334c4f095fce9d86ff06e351"     # composescope/ at PUBLIC_COMMIT
-DETECTOR_VERSION = "0.4.0"
+PUBLIC_COMMIT = "31d41ae08c4425bd0c5c8ebea1acfb2e25a39e6f"   # "ComposeScope 0.5.0: fixes from an adversarial fuzz audit"
+PUBLIC_TREE = "4218fcc6796e90cfd19155035e0d74198ee9b7f1"     # composescope/ at PUBLIC_COMMIT
+DETECTOR_VERSION = "0.5.0"
 YAML_SOURCE = "NagaYu/isocheck-action@7818bc348cb11af2d60e3cb6e1499b5cba48a928:vendor/yaml"
 YAML_SHA256 = {   # copied from NagaYu/isocheck-action vendor/MANIFEST.json at 7818bc3 (PyYAML 6.0.3, pure Python)
     "LICENSE": "8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4",
@@ -99,7 +99,7 @@ def build(public, yaml_from, vendor):
         "schema": SCHEMA,
         "detector": {"name": "composescope", "version": DETECTOR_VERSION},
         "public_release": {"repo": PUBLIC_REPO, "commit": PUBLIC_COMMIT, "composescope_tree": PUBLIC_TREE,
-                           "tag": None, "note": "the public repository has no tags; the commit is its main at 0.4.0"},
+                           "tag": None, "note": "the public repository has no tags; the commit is its main at 0.5.0"},
         "files": [entry(rel, files[rel][0], files[rel][1]) for rel in sorted(files)],
     }
     with open(os.path.join(vendor, "MANIFEST.json"), "w", encoding="utf-8", newline="\n") as fh:

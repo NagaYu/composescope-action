@@ -5,7 +5,7 @@
 >
 > These terms have not been reviewed by a lawyer, and nothing in them is legal advice.
 
-Terms version: 1, published with the ComposeScope Action `v1.0.0`.
+Terms version: 2, published with the ComposeScope Action `v1.0.3` (version 1 was published with `v1.0.0`).
 
 ## 1. Parties, acceptance and definitions
 
@@ -17,7 +17,7 @@ Terms version: 1, published with the ComposeScope Action `v1.0.0`.
 
 - **"The Action"** is the ComposeScope GitHub Action, version 1.x (`NagaYu/composescope-action`).
 - **"The bundled detector"** is the ComposeScope detector bundled in the Action (`vendor/composescope/`), version
-  0.4.x, with its engine packs, as identified by the commit and the file hashes recorded in `vendor/MANIFEST.json`.
+  0.4.x (Action `v1.0.0` to `v1.0.2`) or 0.5.x (from `v1.0.3`), with its engine packs, as identified by the commit and the file hashes recorded in `vendor/MANIFEST.json`.
 - **"The engine packs"** are the four frozen packs the bundled detector uses: Docker Compose 5.8.1 (sha256
   `163785e9ea031e08bda49c925b01edde67967261d2dcdd51e6bfa2581aae7cc6`) and podman-compose 1.6.0 (`9ecaf0ef313351bd9c3486ed2adafdc78941b1dbf94612fd4a1183646c7ecaec`),
   1.5.0 (`ea7b68e2020a58570b06880a31ba23bba99d54b3fb9a60c71e62c3720ae41934`) and 1.3.0
@@ -37,7 +37,8 @@ stays allowed.
 
 ## 3. What the reports cover
 
-3.1 The reports of the Action 1.x are reports of **the bundled detector 0.4.x with the engine packs**. Each report
+3.1 The reports of the Action 1.x are reports of **the bundled detector (0.4.x or 0.5.x, §1.2) with the engine
+packs**. Each report
 names the two packs it used and their sha256.
 
 3.2 One pair is compared per run: Docker Compose 5.8.1 with one of podman-compose 1.6.0, 1.5.0 or 1.3.0. Other
@@ -137,7 +138,10 @@ outside the Action. When the licence ends, the paid features stop and `EULA.md` 
 
 ## 14. Third-party material
 
-PyYAML 6.0.3 is bundled under its MIT licence (`THIRD_PARTY.md`, `vendor/yaml/LICENSE`).
+PyYAML 6.0.3 is bundled under its MIT licence (`THIRD_PARTY.md`, `vendor/yaml/LICENSE`). From `v1.0.3`, the Compose
+Specification schema (`vendor/composescope/spec/compose-spec.v2.17.0.json`, from compose-go v2.17.0) is bundled under
+the Apache License 2.0 (`THIRD_PARTY.md`, `vendor/composescope/spec/LICENSE` and `NOTICE`). These terms do not restrict
+what those licences allow.
 
 ## 15. Governing law and venue
 

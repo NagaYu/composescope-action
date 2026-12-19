@@ -19,11 +19,13 @@ EULA_APPLIES = ("This licence applies to the ComposeScope Action published in `N
                 "first published version, `v1.0.0`.")
 TERMS_APPLIES = ("These terms apply to licence keys for the ComposeScope Action published in "
                  "`NagaYu/composescope-action`, from its first published version, `v1.0.0`.")
-TERMS_VERSION = "Terms version: 1, published with the ComposeScope Action `v1.0.0`."
+TERMS_VERSION = ("Terms version: 2, published with the ComposeScope Action `v1.0.3` (version 1 was published with "
+                 "`v1.0.0`).")
 PRODUCT = "ComposeScope CI Licence (12 months)"
-# The version in the README's Versions table (v1.0.1: the sales start; v1.0.2: the Marketplace listing), and the
+# The version in the README's Versions table (v1.0.1: the sales start; v1.0.2: the Marketplace listing; v1.0.3: the
+# detector 0.5.0, paid terms version 2), and the
 # Polar checkout in its price line.
-CURRENT_VERSION = "v1.0.2"
+CURRENT_VERSION = "v1.0.3"
 CHECKOUT_URL = "https://buy.polar.sh/polar_cl_Sz2gzxPTYgcEl4IAnysmVV2ucRYoz9StSqVCm2dSrRz"
 NOT_ON_SALE = ("not on sale", "sales have not started", "will be given here", "will be sold", "not for sale",
                "not sold yet", "identifiers of this build are not set", "polar identifiers are unset")
@@ -144,9 +146,31 @@ class Wording(unittest.TestCase):
                     self.assertNotIn(phrase, low)
 
     def test_terms_keep_the_first_version(self):
-        # the current version is v1.0.2; the EULA and the paid terms (version 1) still apply from v1.0.0
-        for name in ("EULA.md", "LICENSE-PAID-TERMS.md"):
-            self.assertNotIn(CURRENT_VERSION, read(name), name)
+        # the EULA and the paid terms still apply from v1.0.0 (pinned applicability sentences); the EULA names no
+        # later version. Paid terms version 2 (v1.0.3) names v1.0.3 only in its version line, the definition of the
+        # bundled detector (§1.2) and the bundled schema (§14).
+        self.assertNotIn(CURRENT_VERSION, read("EULA.md"))
+        lines = [l for l in read("LICENSE-PAID-TERMS.md").splitlines() if CURRENT_VERSION in l]
+        self.assertEqual(len(lines), 3, lines)
+        self.assertTrue(lines[0].startswith("Terms version: 2, "), lines[0])
+        self.assertIn("0.4.x (Action `v1.0.0` to `v1.0.2`) or 0.5.x (from `v1.0.3`)", flat(read("LICENSE-PAID-TERMS.md")))
+
+    def test_bundled_schema_is_attributed(self):
+        # detector 0.5.0 bundles the compose-spec schema (compose-go v2.17.0, Apache-2.0) with its LICENSE and NOTICE
+        spec = os.path.join(H.VENDOR, "composescope", "spec")
+        self.assertEqual(sorted(os.listdir(spec)), ["LICENSE", "NOTICE", "compose-spec.v2.17.0.json"])
+        with open(os.path.join(spec, "LICENSE"), encoding="utf-8") as fh:
+            self.assertIn("Apache License", fh.read(200))
+        with open(os.path.join(spec, "NOTICE"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), "The Compose Specification\nCopyright 2020 The Compose Specification Authors\n")
+        for name, sec in (("EULA.md", "1. What this licence is for"), ("LICENSE-PAID-TERMS.md", "14. Third-party material")):
+            s = flat(section(read(name), sec))
+            for p in ("Compose Specification schema", "compose-go v2.17.0", "Apache License 2.0",
+                      "`vendor/composescope/spec/LICENSE` and `NOTICE`"):
+                self.assertIn(p, s, (name, p))
+        third = read("THIRD_PARTY.md")
+        self.assertIn("| `vendor/composescope/spec/compose-spec.v2.17.0.json` |", third)
+        self.assertIn("49eb9a1e1de41315949f302f8e6221bb42acd6038977f7c0974e38596ec4cdf6", third)
 
     def test_disclosures_are_kept(self):
         r = flat(read("README.md"))
